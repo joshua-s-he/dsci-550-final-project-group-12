@@ -30,17 +30,48 @@ Run from the repository root, in this order:
 | `baselines.py [small\|medium\|all]` | Best single feature, ridge, XGBoost, Numerai's example LightGBM, and Numerai's benchmark model, all scored the same way. | `results/summary_baselines_<set>.csv` |
 | `eda.py` | Target distribution, stocks per week, feature stability across eras, feature drift, baseline cumulative CORR. | `figures/*.png`, `figures/eda_summary.txt` |
 | `experiments.py --features <set> --target <t> --every <n>` | One LightGBM experiment per call (feature set, training target, training-week subsample). Saves validation predictions for ensembling. | `results/experiments.csv`, `results/preds/` |
+| `ensemble.py` | Rank-averages saved predictions and neutralizes against the 50 least stable features (picked from training data). | `results/summary_ensembles.csv` |
 
 Earlier starter scripts: `numerapi_setup.py` (data download) and `xgboost_model.py` (first XGBoost model, writes live predictions).
 
 `results/` is git-ignored; the summary tables are reported below and in the final report.
 
 ## Results
-Validation CORR, Jan 2019 to Aug 2026 (400 weeks). Filled in as experiments finish.
+Validation CORR on the official target, Jan 2019 to Aug 2026 (400 weeks). Training data ends 90 days before validation starts.
 
-| Model | Features | Mean CORR | Sharpe |
+**Baselines** (small feature set, all training weeks)
+
+| Model | Mean CORR | Sharpe | Max drawdown |
 | --- | --- | --- | --- |
-| _pending_ | | | |
+| Best single feature | 0.0037 | 0.23 | 0.915 |
+| Ridge | 0.0099 | 0.67 | 0.316 |
+| XGBoost (starter) | 0.0089 | 0.68 | 0.317 |
+| LightGBM (Numerai example) | 0.0122 | 0.83 | 0.348 |
+| Numerai benchmark (all features) | 0.0359 | 1.83 | 0.046 |
+
+**Experiments** (LightGBM, Numerai example settings)
+
+| Features | Train target | Training weeks | Mean CORR | Sharpe | Max drawdown |
+| --- | --- | --- | --- | --- | --- |
+| small (100) | target | every 4th | 0.0121 | 0.81 | 0.313 |
+| medium (350) | target | every 4th | 0.0245 | 1.46 | 0.143 |
+| medium (350) | target | every 8th | 0.0220 | 1.31 | 0.149 |
+| all (1,039) | target | every 8th | 0.0294 | 1.65 | 0.098 |
+| all (1,039) | jupiter_20 | every 8th | 0.0207 | 1.17 | 0.375 |
+| all (1,039) | factor_neutral_60 | every 8th | 0.0181 | 1.35 | 0.112 |
+| all (1,039) | camille_60 | every 8th | 0.0209 | 1.21 | 0.121 |
+
+**Ensembles and neutralization** (against the 50 least stable features, chosen from training data)
+
+| Model | Mean CORR | Sharpe | Max drawdown |
+| --- | --- | --- | --- |
+| All features, official target | 0.0294 | 1.65 | 0.098 |
+| ... 50% neutralized | 0.0289 | **1.73** | **0.038** |
+| ... 100% neutralized | 0.0265 | 1.70 | 0.026 |
+| Average of 4 all-feature models (4 targets) | 0.0268 | 1.56 | 0.088 |
+| Average of all 7 models | 0.0257 | 1.48 | 0.181 |
+
+**Best model:** all features, trained on the official target, 50% neutralized. It keeps 98% of the raw model's CORR, beats the benchmark's drawdown (0.038 vs 0.046), and reaches 95% of the benchmark's Sharpe.
 
 ## Timeline
 - Code and presentation due: Dec 6, 2026
