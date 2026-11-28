@@ -77,12 +77,13 @@ def feature_exposure(df, pred_col, features, n_dates=50):
     """Mean over sampled dates of the largest |corr| between predictions and any single feature."""
     dates = df[DATE_COL].drop_duplicates().sort_values()
     dates = dates.iloc[np.linspace(0, len(dates) - 1, min(n_dates, len(dates))).astype(int)]
-    vals = [abs(max_feature_correlation(g[pred_col], g[features])[1])
+    # a few features in the `all` set have missing values; fill with the middle value (2) for this check only
+    vals = [abs(max_feature_correlation(g[pred_col], g[features].fillna(2))[1])
             for _, g in df[df[DATE_COL].isin(dates)].groupby(DATE_COL)]
     return float(np.mean(vals))
 
 
-def evaluate(df, pred_cols, features):
+def evaluate(df, pred_cols, features=None):
     """Print and return a summary table: one row per model."""
     corr = per_date_corr(df, pred_cols)
     summary = pd.DataFrame({
@@ -91,7 +92,7 @@ def evaluate(df, pred_cols, features):
         "sharpe": corr.mean() / corr.std(),
         "max_drawdown": corr.apply(max_drawdown),
         "pct_dates_positive": (corr > 0).mean(),
-        "feature_exposure": [feature_exposure(df, c, features) for c in pred_cols],
+        "feature_exposure": [feature_exposure(df, c, features) if features else float("nan") for c in pred_cols],
     })
     print(summary.round(4).to_string())
     return summary, corr
