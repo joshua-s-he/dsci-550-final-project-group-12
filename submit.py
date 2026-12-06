@@ -1,3 +1,13 @@
+""" Train the best configuration and submit live predictions to Numerai.
+
+Best configuration: LightGBM with Numerai's example settings, all features, trained on the official target using every 8th week, then 50% neutralized against the 50 riskiest features (chosen from training data, same recipe as ensemble.py).
+
+    export NUMERAI_PUBLIC_ID=..   NUMERAI_SECRET_KEY=...
+    python submit.py -- dry-run    # build predictions.csv only
+    python submit.py               # build and upload to dsci_comp
+    python submit.py --with-validation   # also train on validation weeks (newer data)
+"""    
+
 import argparse
 import gc
 import json
@@ -93,7 +103,7 @@ assert sub["prediction"].between(0, 1).all(), "predictions outside [0, 1]"
 sub.to_csv("predictions.csv")
 
 if a.dry_run:
-    print("dry run: not uplodading")
+    print("dry run: not uploading")
 else:
     submission_id = napi.upload_predictions("predictions.csv", model_id=napi.get_models()[a.model])
     print(f"uploaded to {a.model}: submission {submission_id}")
