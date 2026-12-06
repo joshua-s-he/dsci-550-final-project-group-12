@@ -21,7 +21,7 @@ On macOS, LightGBM may also need `brew install libomp`.
 
 Data downloads automatically to `v6.0/` (about 3.6 GB, git-ignored) the first time a script runs.
 
-Uploaded live predictions (`submit.py`) needs a Numerai API key with "upload submissions" and "view user info" permissions. Set it as environment variables; never commit it:
+Uploading live predictions (`submit.py`) needs a Numerai API key with "upload submissions" and "view user info" permissions. Set it as environment variables; never commit it:
 ```bash
 export NUMERAI_PUBLIC_ID="..."
 export NUMERAI_SECRET_KEY="..."
@@ -37,7 +37,7 @@ Run from the repository root, in this order:
 | `eda.py` | Target distribution, stocks per week, feature stability across eras, feature drift, baseline cumulative CORR. | `figures/*.png`, `figures/eda_summary.txt` |
 | `experiments.py --features <set> --target <t> --every <n>` | One LightGBM experiment per call (feature set, training target, training-week subsample). Saves validation predictions for ensembling. | `results/experiments.csv`, `results/preds/` |
 | `ensemble.py` | Rank-averages saved predictions and neutralizes against the 50 least stable features (picked from training data). | `results/summary_ensembles.csv` |
-| `submit.py` | Trains the best configuration (all features, official target, every 8th week, 50% neutralized vs 50 riskiest features), predicts current rounds live data, uploads to NumerAI| `predictions.csv` (git-ignored)
+| `submit.py` | Trains the best configuration (all features, official target, every 8th week, 50% neutralized vs 50 riskiest features), predicts current rounds live data, uploads to NumerAI| `predictions.csv` (git-ignored) | 
 
 Earlier starter scripts: `numerapi_setup.py` (data download) and `xgboost_model.py` (first XGBoost model, writes live predictions).
 
@@ -81,7 +81,7 @@ Validation CORR on the official target, Jan 2019 to Aug 2026 (400 weeks). Traini
 **Best model:** all features, trained on the official target, 50% neutralized. It keeps 98% of the raw model's CORR, beats the benchmark's drawdown (0.038 vs 0.046), and reaches 95% of the benchmark's Sharpe.
 
 ## Live submission
-Model **`dsci_comp` ** on the Numerai Tournament. Submitted round **1414** on Dec 5, 2026 using `submit.py`
+Model **`dsci_comp`** on the Numerai Tournament. Submitted round **1414** on Dec 5, 2026 using `submit.py`. Live scores aren't available; until then, the comparison with Numerai's benchmark model above is our reference.
 
 Rounds score on the next 60 business days of returns, so round 1414 resolves on **Mar 4, 2027**
 
