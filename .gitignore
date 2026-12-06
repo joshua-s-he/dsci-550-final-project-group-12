@@ -3,3 +3,4 @@ v6.0/
 __pycache__/
 .DS_Store
 results/
+predictions.csv
