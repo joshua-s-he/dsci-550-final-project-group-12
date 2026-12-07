@@ -78,6 +78,18 @@ Validation CORR on the official target, Jan 2019 to Aug 2026 (400 weeks). Traini
 | Average of 4 all-feature models (4 targets) | 0.0268 | 1.56 | 0.088 |
 | Average of all 7 models | 0.0257 | 1.48 | 0.181 |
 
+**Final model vs Numerai's benchmark**
+
+Final model: all features, trained on the official target, 50% neutralized.
+
+| Model | Mean CORR | Sharpe | Max drawdown |
+| --- | --- | --- | --- |
+| Final model (50% neutralized) | 0.0289 | 1.73 | **0.038** |
+| Numerai benchmark (all features) | **0.0359** | **1.83** | 0.046 |
+| Final model as % of benchmark | 80% | 95% | 83% (lower is better) |
+
+The benchmark is still ahead on CORR, the competition metric. Our final model reaches 80% of its CORR and 95% of its Sharpe, with a smaller worst losing stretch (0.038 vs 0.046). Neutralization kept 98% of the raw model's CORR (0.0289 vs 0.0294).
+
 **Best model:** all features, trained on the official target, 50% neutralized. It keeps 98% of the raw model's CORR, beats the benchmark's drawdown (0.038 vs 0.046), and reaches 95% of the benchmark's Sharpe.
 
 ## Live submission
