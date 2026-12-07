@@ -6,9 +6,9 @@ DSCI 550 Project 2: an end-to-end study on the [Numerai Tournament](https://nume
 Daniel Vasquez, Joshua He, William Khuu, Krish Kalawadia
 
 ## The problem
-- **Data:** Numerai dataset v6.0. Each row is one stock in one week, with up to 1,040 anonymized integer features (0-4). Feature sets: small (100), medium (351), all (1,040).
+- **Data:** Numerai dataset v6.0. Each row is one stock in one week, with up to 1,040 anonymized integer features (0-4). Feature sets: small, medium (351), all (1,040). We drop `feature_country` (a category label, not a 0-4 feature), so models use 100 / 350 / 1,039 features.
 - **Target:** `target` (identical to `target_jupiter_60`) ranks each stock's return over the next 60 business days into five bins (0, 0.25, 0.5, 0.75, 1 at 5/20/50/20/5%).
-- **History:** 1,235 weeks, 2003 to 2026. Training data runs to Nov 2018; validation covers Jan 2019 onward.
+- **History:** 1,235 weeks, 2003 to 2026. The training file runs to Nov 2018, but with the 90-day gap models train on weeks through about Oct 2018; validation covers Jan 2019 to Aug 2026 (400 weeks with targets).
 - **Metric:** Numerai's official CORR (rank-gaussianized correlation with the target), computed per week and then averaged. v6.0 has no meta model file, so MMC can't be computed offline.
 
 ## Setup
@@ -17,7 +17,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
-On macOS, LightGBM may also need `brew install libomp`.
+`requirements.txt` pins the package versions used for the results below (Python 3.13). On macOS, LightGBM may also need `brew install libomp`.
 
 Data downloads automatically to `v6.0/` (about 3.6 GB, git-ignored) the first time a script runs.
 
@@ -33,7 +33,7 @@ Run from the repository root, in this order:
 | Script | What it does | Output |
 | --- | --- | --- |
 | `evaluate.py` | Shared harness: time-ordered train/validation split with a 90-day gap (so 60-day targets can't leak), per-week CORR, Sharpe, max drawdown, feature exposure. Run directly for an XGBoost smoke test. | `results/summary_xgb.csv` |
-| `baselines.py [small\|medium\|all]` | Best single feature, ridge, XGBoost, Numerai's example LightGBM, and Numerai's benchmark model, all scored the same way. | `results/summary_baselines_<set>.csv` |
+| `baselines.py [small\|medium\|all]` | Best single feature, ridge, XGBoost, Numerai's example LightGBM, and Numerai's benchmark model, all scored the same way. | `results/summary_baselines_<set>.csv`, `results/per_date_corr_baselines_<set>.csv` |
 | `eda.py` | Target distribution, stocks per week, feature stability across eras, feature drift, baseline cumulative CORR. | `figures/*.png`, `figures/eda_summary.txt` |
 | `experiments.py --features <set> --target <t> --every <n>` | One LightGBM experiment per call (feature set, training target, training-week subsample). Saves validation predictions for ensembling. | `results/experiments.csv`, `results/preds/` |
 | `ensemble.py` | Rank-averages saved predictions and neutralizes against the 50 least stable features (picked from training data). | `results/summary_ensembles.csv` |
@@ -90,12 +90,10 @@ Final model: all features, trained on the official target, 50% neutralized.
 
 The benchmark is still ahead on CORR, the competition metric. Our final model reaches 80% of its CORR and 95% of its Sharpe, with a smaller worst losing stretch (0.038 vs 0.046). Neutralization kept 98% of the raw model's CORR (0.0289 vs 0.0294).
 
-**Best model:** all features, trained on the official target, 50% neutralized. It keeps 98% of the raw model's CORR, beats the benchmark's drawdown (0.038 vs 0.046), and reaches 95% of the benchmark's Sharpe.
-
 ## Live submission
 Model **`dsci_comp`** on the Numerai Tournament. Submitted round **1414** on Dec 5, 2026 using `submit.py`. Live scores aren't available; until then, the comparison with Numerai's benchmark model above is our reference.
 
-Rounds score on the next 60 business days of returns, so round 1414 resolves on **Mar 4, 2027**
+Rounds score on the next 60 business days of returns, so round 1414 resolves on **Mar 4, 2027**.
 
 ## Timeline
 - Code and presentation due: Dec 6, 2026
